@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REHAN Maps - Advanced Interactive Mapping Platform</title>
+    <meta name="description" content="Professional mapping application with worldwide coverage, multiple map views, location search, and advanced geospatial features">
+    <meta name="keywords" content="maps, mapping, geospatial, location, navigation, REHAN Maps, interactive maps">
+    <meta name="author" content="REHAN">
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiUkVIQU4gTWFwcyIsICJzaG9ydF9uYW1lIjoiUmVoYW5NYXBzIiwgInN0YXJ0X3VybCI6Ii4vIiwgImRpc3BsYXkiOiJzdGFuZGFsb25lIiwgInRoZW1lX2NvbG9yIjoiIzY2N2VlYSIsICJiYWNrZ3JvdW5kX2NvbG9yIjoiI2Y4ZmFmYyJ9">
+    <meta name="theme-color" content="#667eea">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="background-gradient"></div>
+    <div class="background-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <div class="nav-brand">
+                    <h1>🗺️ REHAN Maps</h1>
+                    <span class="brand-tagline">Explore Everywhere</span>
+                </div>
+                
+                <div class="nav-center">
+                    <div class="search-container">
+                        <span class="search-icon">📍</span>
+                        <input type="text" class="search-input" placeholder="Search locations worldwide..." id="locationSearch">
+                        <button class="search-btn" id="searchBtn">Search</button>
+                    </div>
+                </div>
+
+                <div class="nav-actions">
+                    <button class="location-btn" id="locationBtn" title="Get my location">
+                        <span>📍</span>
+                        <span>My Location</span>
+                    </button>
+                    <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                    <button class="fullscreen-btn" id="fullscreenBtn" title="Fullscreen">
+                        <span>⛶</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Map Controls Sidebar -->
+        <div class="controls-sidebar" id="controlsSidebar">
+            <div class="controls-header">
+                <h3>Map Controls</h3>
+                <button class="controls-toggle" id="controlsToggle">⚙️</button>
+            </div>
+
+            <div class="controls-content">
+                <!-- Map View Controls -->
+                <div class="control-section">
+                    <h4>Map View</h4>
+                    <div class="map-view-buttons">
+                        <button class="view-btn active" data-view="street" title="Street View">
+                            <span>🗺️</span>
+                            <span>Street</span>
+                        </button>
+                        <button class="view-btn" data-view="satellite" title="Satellite View">
+                            <span>🛰️</span>
+                            <span>Satellite</span>
+                        </button>
+                        <button class="view-btn" data-view="terrain" title="Terrain View">
+                            <span>🏔️</span>
+                            <span>Terrain</span>
+                        </button>
+                        <button class="view-btn" data-view="dark" title="Dark View">
+                            <span>🌙</span>
+                            <span>Dark</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Map Layers -->
+                <div class="control-section">
+                    <h4>Map Layers</h4>
+                    <div class="layer-controls">
+                        <label class="layer-toggle">
+                            <input type="checkbox" id="markersLayer" checked>
+                            <span class="layer-label">📍 Markers</span>
+                        </label>
+                        <label class="layer-toggle">
+                            <input type="checkbox" id="trafficLayer">
+                            <span class="layer-label">🚦 Traffic</span>
+                        </label>
+                        <label class="layer-toggle">
+                            <input type="checkbox" id="weatherLayer">
+                            <span class="layer-label">🌤️ Weather</span>
+                        </label>
+                        <label class="layer-toggle">
+                            <input type="checkbox" id="boundariesLayer">
+                            <span class="layer-label">🏛️ Boundaries</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="control-section">
+                    <h4>Quick Actions</h4>
+                    <div class="quick-actions">
+                        <button class="action-btn" id="measureBtn">
+                            <span>📏</span>
+                            <span>Measure Distance</span>
+                        </button>
+                        <button class="action-btn" id="shareLocationBtn">
+                            <span>📤</span>
+                            <span>Share Location</span>
+                        </button>
+                        <button class="action-btn" id="saveLocationBtn">
+                            <span>💾</span>
+                            <span>Save Location</span>
+                        </button>
+                        <button class="action-btn" id="exportMapBtn">
+                            <span>📸</span>
+                            <span>Export Map</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Saved Locations -->
+                <div class="control-section">
+                    <h4>Saved Locations</h4>
+                    <div class="saved-locations" id="savedLocations">
+                        <div class="no-saved-locations">
+                            <p>No saved locations yet</p>
+                            <small>Click "Save Location" to bookmark places</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Map Statistics -->
+                <div class="control-section">
+                    <h4>Map Info</h4>
+                    <div class="map-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Zoom Level:</span>
+                            <span class="stat-value" id="zoomLevel">2</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Coordinates:</span>
+                            <span class="stat-value" id="coordinates">0°, 0°</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Map Scale:</span>
+                            <span class="stat-value" id="mapScale">1:10000000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Container -->
+        <div class="map-wrapper">
+            <div id="map" class="map-container"></div>
+            
+            <!-- Map Overlay Controls -->
+            <div class="map-overlay-controls">
+                <div class="zoom-controls">
+                    <button class="zoom-btn" id="zoomIn" title="Zoom In">+</button>
+                    <button class="zoom-btn" id="zoomOut" title="Zoom Out">−</button>
+                </div>
+                
+                <div class="map-info-panel" id="mapInfoPanel">
+                    <div class="location-info" id="locationInfo">
+                        <h4>Click on the map to get location details</h4>
+                        <p>Explore anywhere in the world by clicking, searching, or using your current location.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Overlay -->
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="loading-content">
+                    <div class="loading-spinner"></div>
+                    <p>Loading map...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Details Modal -->
+    <div class="modal-overlay" id="locationModal" style="display: none;">
+        <div class="location-modal">
+            <div class="modal-header">
+                <h3 id="modalLocationTitle">Location Details</h3>
+                <button class="modal-close" id="modalClose">✕</button>
+            </div>
+            <div class="modal-content">
+                <div class="location-details">
+                    <div class="location-image" id="modalLocationImage">
+                        <div class="placeholder-image">🗺️</div>
+                    </div>
+                    <div class="location-info-detailed">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Address:</span>
+                                <span class="info-value" id="modalAddress">Loading...</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Coordinates:</span>
+                                <span class="info-value" id="modalCoordinates">Loading...</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Country:</span>
+                                <span class="info-value" id="modalCountry">Loading...</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Region:</span>
+                                <span class="info-value" id="modalRegion">Loading...</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Time Zone:</span>
+                                <span class="info-value" id="modalTimezone">Loading...</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Elevation:</span>
+                                <span class="info-value" id="modalElevation">Loading...</span>
+                            </div>
+                        </div>
+                        <div class="location-actions">
+                            <button class="action-btn primary" id="modalSaveLocation">
+                                <span>💾</span>
+                                <span>Save Location</span>
+                            </button>
+                            <button class="action-btn secondary" id="modalShareLocation">
+                                <span>📤</span>
+                                <span>Share</span>
+                            </button>
+                            <button class="action-btn secondary" id="modalGetDirections">
+                                <span>🧭</span>
+                                <span>Directions</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Results Panel -->
+    <div class="search-results-panel" id="searchResults" style="display: none;">
+        <div class="search-header">
+            <h4>Search Results</h4>
+            <button class="close-search" id="closeSearch">✕</button>
+        </div>
+        <div class="results-list" id="resultsList">
+            <!-- Search results will be populated here -->
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast" style="display: none;">
+        <div class="toast-content">
+            <span class="toast-icon" id="toastIcon">ℹ️</span>
+            <span class="toast-message" id="toastMessage">Notification message</span>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>🗺️ REHAN Maps</h4>
+                    <p>Explore the world with professional mapping technology.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Features</h4>
+                    <ul>
+                        <li>Worldwide Coverage</li>
+                        <li>Multiple Map Views</li>
+                        <li>Location Search</li>
+                        <li>Save & Share Locations</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Map Data</h4>
+                    <ul>
+                        <li>OpenStreetMap</li>
+                        <li>Satellite Imagery</li>
+                        <li>Terrain Data</li>
+                        <li>Real-time Updates</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li>Help Center</li>
+                        <li>Keyboard Shortcuts</li>
+                        <li>API Documentation</li>
+                        <li>Contact Us</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 REHAN Maps. Map data &copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <script src="script.js"></script>
+</body>
+</html>
